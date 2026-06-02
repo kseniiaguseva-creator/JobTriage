@@ -1,0 +1,56 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    
+    function isOwner(userId) {
+      return (isSignedIn() && request.auth.uid == userId) || userId == 'demo_user' || userId == 'system';
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Jobs collection
+    match /jobs/{jobId} {
+      function isValidJob(data) {
+        return data.title is string && data.title.size() <= 200
+          && data.company is string && data.company.size() <= 100
+          && data.url is string && data.url.size() <= 1000
+          && data.fit in ['Top', 'High', 'Medium', 'Low']
+          && data.tier in ['A', 'B', '-'];
+      }
+
+      allow read: if isSignedIn() ? (resource.data.userId == request.auth.uid || resource.data.userId == 'demo_user' || resource.data.userId == 'system') : (resource.data.userId == 'demo_user' || resource.data.userId == 'system');
+      allow create: if (isSignedIn() || incoming().userId == 'demo_user' || incoming().userId == 'system') && isValidJob(incoming());
+      allow update: if isOwner(resource.data.userId) && isValidJob(incoming())
+        && (
+          // Allow updating tier or status fields
+          incoming().diff(existing()).affectedKeys().hasAny(['tier', 'hasDocs', 'sentToNotion'])
+        );
+      allow delete: if isOwner(resource.data.userId);
+    }
+
+    // scans collection
+    match /scans/{scanId} {
+      allow read: if isSignedIn() ? (resource.data.userId == request.auth.uid || resource.data.userId == 'demo_user') : (resource.data.userId == 'demo_user');
+      allow create: if isSignedIn() ? (incoming().userId == request.auth.uid) : (incoming().userId == 'demo_user');
+    }
+  }
+}

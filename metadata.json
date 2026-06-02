@@ -1,0 +1,8 @@
+{
+  "name": "Job Triage & Automation",
+  "description": "Automated job search, triage, and application system for Kseniia Guseva.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

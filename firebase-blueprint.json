@@ -1,0 +1,56 @@
+{
+  "entities": {
+    "Job": {
+      "title": "Job Posting",
+      "description": "Details of a job posting tracked in the triage system.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "company": { "type": "string" },
+        "city": { "type": "string" },
+        "country": { "type": "string" },
+        "summary": { "type": "string" },
+        "url": { "type": "string" },
+        "fit": { "type": "string", "enum": ["Top", "High", "Medium", "Low"] },
+        "tier": { "type": "string", "enum": ["A", "B", "-"] },
+        "workType": { "type": "string", "enum": ["Remote", "Hybrid", "On-site"] },
+        "dateReceived": { "type": "string", "format": "date-time" },
+        "hasDocs": { "type": "boolean" },
+        "sentToNotion": { "type": "boolean" },
+        "gmailThreadId": { "type": "string" },
+        "userId": { "type": "string" }
+      },
+      "required": ["title", "company", "url", "fit", "userId"]
+    },
+    "ScanHistory": {
+      "title": "Scan History",
+      "description": "Log of job scans performed.",
+      "type": "object",
+      "properties": {
+        "timestamp": { "type": "string", "format": "date-time" },
+        "newRoles": { "type": "integer" },
+        "breakdown": {
+          "type": "object",
+          "properties": {
+            "Top": { "type": "integer" },
+            "High": { "type": "integer" },
+            "Medium": { "type": "integer" },
+            "Low": { "type": "integer" }
+          }
+        },
+        "userId": { "type": "string" }
+      }
+    }
+  },
+  "firestore": {
+    "jobs/{jobId}": {
+      "schema": "Job",
+      "description": "Collection of all jobs."
+    },
+    "scans/{scanId}": {
+      "schema": "ScanHistory",
+      "description": "Log of all Gmail scans."
+    }
+  }
+}
